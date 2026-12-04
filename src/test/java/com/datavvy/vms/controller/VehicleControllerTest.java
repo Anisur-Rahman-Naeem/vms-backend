@@ -18,6 +18,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
+import java.time.LocalDate;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -57,6 +58,13 @@ class VehicleControllerTest {
                 "FH16",
                 "ACTIVE"
         );
+        validRequest.setVin("1FTFW1ED4NFC12341");
+        validRequest.setYear(2024);
+        validRequest.setFuelType("DIESEL");
+        validRequest.setMileage(12000);
+        validRequest.setAssignedDriver("Unassigned");
+        validRequest.setDepartment("Operations");
+        validRequest.setLastServiceDate(LocalDate.of(2025, 1, 15));
 
         sampleResponse = new VehicleResponse(
                 1L,

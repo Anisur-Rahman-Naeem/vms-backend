@@ -14,7 +14,8 @@ import java.time.LocalDate;
 @Table(
     name = "vehicles",
     uniqueConstraints = {
-        @UniqueConstraint(name = "uk_vehicles_vehicle_number", columnNames = "vehicle_number")
+        @UniqueConstraint(name = "uk_vehicles_vehicle_number", columnNames = "vehicle_number"),
+        @UniqueConstraint(name = "uk_vehicles_vin", columnNames = "vin")
     }
 )
 public class Vehicle {
@@ -41,7 +42,7 @@ public class Vehicle {
     @Column(name = "status", nullable = false)
     private String status;
 
-    @Column(name = "vin")
+    @Column(name = "vin", length = 50, unique = true)
     private String vin;
 
     @Column(name = "model_year")

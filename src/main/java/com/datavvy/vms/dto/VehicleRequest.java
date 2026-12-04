@@ -1,6 +1,10 @@
 package com.datavvy.vms.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
@@ -15,6 +19,8 @@ public class VehicleRequest {
     private String company;
 
     @NotBlank(message = "Type is required")
+    @Pattern(regexp = "(?i)SEDAN|SUV|TRUCK|VAN|ELECTRIC[_ -]?TRUCK",
+            message = "Type must be SEDAN, SUV, TRUCK, VAN, or ELECTRIC_TRUCK")
     @Size(max = 50, message = "Type must not exceed 50 characters")
     private String type;
 
@@ -27,25 +33,39 @@ public class VehicleRequest {
     private String model;
 
     @NotBlank(message = "Status is required")
+    @Pattern(regexp = "(?i)ACTIVE|MAINTENANCE|IN[_ -]?TRANSIT|RETIRED|INACTIVE",
+            message = "Status must be ACTIVE, MAINTENANCE, IN_TRANSIT, or RETIRED")
     @Size(max = 30, message = "Status must not exceed 30 characters")
     private String status;
 
-    @Size(max = 50, message = "VIN must not exceed 50 characters")
+    @NotBlank(message = "VIN is required")
+    @Size(min = 8, max = 50, message = "VIN must be between 8 and 50 characters")
     private String vin;
 
+    @NotNull(message = "Year is required")
+    @Min(value = 1980, message = "Year must be between 1980 and 2035")
+    @Max(value = 2035, message = "Year must be between 1980 and 2035")
     private Integer year;
 
+    @NotBlank(message = "Fuel type is required")
+    @Pattern(regexp = "(?i)PETROL|DIESEL|ELECTRIC|HYBRID",
+            message = "Fuel type must be PETROL, DIESEL, ELECTRIC, or HYBRID")
     @Size(max = 30, message = "Fuel type must not exceed 30 characters")
     private String fuelType;
 
+    @NotNull(message = "Mileage is required")
+    @Min(value = 0, message = "Mileage cannot be negative")
     private Integer mileage;
 
     @Size(max = 100, message = "Assigned driver must not exceed 100 characters")
     private String assignedDriver;
 
+    private Long assignedDriverId;
+
     @Size(max = 100, message = "Department must not exceed 100 characters")
     private String department;
 
+    @NotNull(message = "Last service date is required")
     private LocalDate lastServiceDate;
 
     @Size(max = 1000, message = "Notes must not exceed 1000 characters")
@@ -96,6 +116,9 @@ public class VehicleRequest {
 
     public String getAssignedDriver() { return assignedDriver; }
     public void setAssignedDriver(String assignedDriver) { this.assignedDriver = assignedDriver; }
+
+    public Long getAssignedDriverId() { return assignedDriverId; }
+    public void setAssignedDriverId(Long assignedDriverId) { this.assignedDriverId = assignedDriverId; }
 
     public String getDepartment() { return department; }
     public void setDepartment(String department) { this.department = department; }

@@ -36,6 +36,7 @@ class VehicleRepositoryTest {
                 "Camry",
                 "ACTIVE"
         );
+        vehicle.setVin("VIN-MAPPING-001");
 
         Vehicle saved = vehicleRepository.save(vehicle);
         entityManager.flush();
@@ -64,6 +65,7 @@ class VehicleRepositoryTest {
                 "Transit",
                 "ACTIVE"
         );
+        vehicle1.setVin("VIN-UNIQUE-001");
         vehicleRepository.saveAndFlush(vehicle1);
 
         Vehicle vehicle2 = new Vehicle(
@@ -74,11 +76,43 @@ class VehicleRepositoryTest {
                 "CR-V",
                 "ACTIVE"
         );
+        vehicle2.setVin("VIN-UNIQUE-002");
 
         assertThrows(
                 DataIntegrityViolationException.class,
                 () -> vehicleRepository.saveAndFlush(vehicle2),
                 "Database must reject duplicate vehicle_number with DataIntegrityViolationException"
+        );
+    }
+
+    @Test
+    @DisplayName("SQL unique constraint on VIN rejects duplicates at database level")
+    void testVinUniqueConstraint() {
+        Vehicle vehicle1 = new Vehicle(
+                "VIN-PLATE-001",
+                "Company A",
+                "Van",
+                "Ford",
+                "Transit",
+                "ACTIVE"
+        );
+        vehicle1.setVin("1FTFW1ED4NFC12341");
+        vehicleRepository.saveAndFlush(vehicle1);
+
+        Vehicle vehicle2 = new Vehicle(
+                "VIN-PLATE-002",
+                "Company B",
+                "SUV",
+                "Honda",
+                "CR-V",
+                "ACTIVE"
+        );
+        vehicle2.setVin("1FTFW1ED4NFC12341");
+
+        assertThrows(
+                DataIntegrityViolationException.class,
+                () -> vehicleRepository.saveAndFlush(vehicle2),
+                "Database must reject duplicate VIN values"
         );
     }
 
@@ -93,6 +127,7 @@ class VehicleRepositoryTest {
                 "K410",
                 "ACTIVE"
         );
+        vehicle.setVin("VIN-EXISTS-001");
         vehicleRepository.saveAndFlush(vehicle);
 
         assertTrue(vehicleRepository.existsByVehicleNumber("EXISTS-007"));

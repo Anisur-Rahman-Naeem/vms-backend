@@ -11,6 +11,8 @@ public interface VehicleRepository extends JpaRepository<Vehicle, Long> {
 
     boolean existsByVehicleNumber(String vehicleNumber);
 
+    Optional<Vehicle> findByVinIgnoreCase(String vin);
+
     Optional<Vehicle> findByVehicleNumber(String vehicleNumber);
 }
 

@@ -13,6 +13,8 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+import java.time.LocalDate;
+
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -48,7 +50,7 @@ class VehicleIntegrationTest {
     @DisplayName("Complete CRUD lifecycle works independently without frontend")
     void testCompleteVehicleCrudLifecycle() throws Exception {
         // 1. CREATE (POST)
-        VehicleRequest createRequest = new VehicleRequest(
+        VehicleRequest createRequest = validRequest(
                 "INT-TEST-001",
                 "Speedy Transit",
                 "Van",
@@ -82,7 +84,7 @@ class VehicleIntegrationTest {
                 .andExpect(jsonPath("$.vehicleNumber").value("INT-TEST-001"));
 
         // 4. DUPLICATE CHECK (POST with same number)
-        VehicleRequest duplicateRequest = new VehicleRequest(
+        VehicleRequest duplicateRequest = validRequest(
                 "INT-TEST-001",
                 "Another Company",
                 "Truck",
@@ -99,7 +101,7 @@ class VehicleIntegrationTest {
                 .andExpect(jsonPath("$.error").value("Conflict"));
 
         // 5. UPDATE (PUT /{id})
-        VehicleRequest updateRequest = new VehicleRequest(
+        VehicleRequest updateRequest = validRequest(
                 "INT-TEST-001",
                 "Speedy Transit International",
                 "Van",
@@ -125,6 +127,25 @@ class VehicleIntegrationTest {
                 .andExpect(jsonPath("$.status").value(404));
 
         assertFalse(vehicleRepository.existsById(createdId));
+    }
+
+    private VehicleRequest validRequest(
+            String vehicleNumber,
+            String company,
+            String type,
+            String brand,
+            String model,
+            String status
+    ) {
+        VehicleRequest request = new VehicleRequest(vehicleNumber, company, type, brand, model, status);
+        request.setVin("VIN-INT-" + vehicleNumber.replace("-", ""));
+        request.setYear(2024);
+        request.setFuelType("DIESEL");
+        request.setMileage(12000);
+        request.setAssignedDriver("Unassigned");
+        request.setDepartment("Operations");
+        request.setLastServiceDate(LocalDate.of(2025, 1, 15));
+        return request;
     }
 }
 
